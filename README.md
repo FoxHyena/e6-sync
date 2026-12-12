@@ -9,8 +9,7 @@ Download the newest installer from the **Releases** page.
 **Mac**
 1. Pick the `.dmg` for your Mac: `arm64` for Apple Silicon (M1 and newer), `x64` for Intel.
 2. Open it and drag **e6 Sync** to Applications.
-3. Open e6 Sync. macOS says it can't check the app, because it isn't from the App Store or a paid Apple developer account.
-4. Open **System Settings → Privacy & Security**, scroll down, and press **Open Anyway**. You only do this once.
+3. Open e6 Sync. The Mac app is signed and checked by Apple, so it opens like any other app.
 
 **Windows**
 1. Download `e6-Sync-…-windows-setup.exe` and run it.
@@ -46,3 +45,17 @@ npm start
 3. Commit, then tag and push: `git tag v1.0.1 && git push origin main v1.0.1`.
 
 GitHub Actions builds the Mac and Windows installers and publishes them as a release.
+
+## Signing the Mac app
+
+Release builds are signed with a Developer ID certificate and notarized by Apple, so macOS opens them without a warning. The build reads five repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | What it holds |
+|---|---|
+| `MAC_CERT_P12` | The "Developer ID Application" certificate with its private key, exported as .p12, in base64 |
+| `MAC_CERT_PASSWORD` | The password chosen when exporting that .p12 |
+| `APPLE_API_KEY_P8` | The text of an App Store Connect API key file (`AuthKey_….p8`) |
+| `APPLE_API_KEY_ID` | That key's ID |
+| `APPLE_API_ISSUER` | The Issuer ID shown above the keys list in App Store Connect |
+
+Without them, a manual run builds an unsigned Mac app and a release tag fails on purpose. The Windows installer is not signed.

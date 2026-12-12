@@ -16,11 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            script: dist:mac
-          - os: windows-latest
-            script: dist:win
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -39,7 +35,38 @@ jobs:
           want="v$(node -p "require('./package.json').version")"
           if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "Tag $GITHUB_REF_NAME does not match package.json ($want)"; exit 1; fi
       - run: npm ci
-      - run: npm run ${{ matrix.script }}
+      # Mac: signed with the Developer ID certificate and notarized by Apple when the repository has the Apple secrets
+      # (see README, "Signing the Mac app"). Without them it builds an unsigned app, but never for a release tag.
+      - name: Build the Mac app
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [ -n "$CSC_LINK" ] && [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
+            printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+            export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
+            npm run dist:mac
+            rm -f "$RUNNER_TEMP/AuthKey.p8"
+            for a in "dist/mac-arm64/e6 Sync.app" "dist/mac/e6 Sync.app"; do
+              codesign --verify --deep --strict "$a"
+              xcrun stapler validate "$a"
+              spctl --assess --type execute --verbose=2 "$a"
+            done
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::The Apple signing secrets are missing, so this release would show the 'Apple could not verify' warning."; exit 1
+          else
+            echo "::warning::No Apple signing secrets: building an unsigned Mac app."
+            unset CSC_LINK CSC_KEY_PASSWORD; export CSC_IDENTITY_AUTO_DISCOVERY=false
+            npm run dist:mac:unsigned
+          fi
+      - name: Build the Windows app
+        if: runner.os == 'Windows'
+        run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
@@ -70,7 +97,7 @@ jobs:
           cat > notes.md <<EOF
           e6 Sync $app
 
-          **Mac:** download the .dmg for your Mac (arm64 for Apple Silicon M1 and newer, x64 for Intel), open it, and drag e6 Sync to Applications. The first time, macOS says it cannot check the app: open System Settings, then Privacy & Security, scroll down and press "Open Anyway".
+          **Mac:** download the .dmg for your Mac (arm64 for Apple Silicon M1 and newer, x64 for Intel), open it, and drag e6 Sync to Applications.
 
           **Windows:** download the setup .exe and run it. If Windows says it protected your PC, press "More info", then "Run anyway".
           EOF

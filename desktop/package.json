@@ -1,7 +1,7 @@
 {
   "name": "e6-sync-desktop",
   "productName": "e6 Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Finds the art saved on your computer on e621 and Inkbunny and favorites the ones you approve.",
   "main": "main.js",
   "private": true,
@@ -12,6 +12,7 @@
     "smoke": "npm run page && electron . --smoke",
     "icon": "electron scripts/icon.js",
     "dist:mac": "npm run page && electron-builder --mac --publish never",
+    "dist:mac:unsigned": "npm run page && electron-builder --mac --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false",
     "dist:win": "npm run page && electron-builder --win --publish never"
   },
   "devDependencies": {
@@ -23,23 +24,51 @@
     "appId": "app.e6sync.desktop",
     "productName": "e6 Sync",
     "copyright": "e6 Sync",
-    "files": ["main.js", "preload.js", "app/**"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
       "category": "public.app-category.photography",
-      "identity": "-",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false,
       "extendInfo": {
         "NSAppleEventsUsageDescription": "e6 Sync asks Photos to copy an album you pick, so it can look for those pictures online. Your library is not changed."
-      }
+      },
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
-    "dmg": { "artifactName": "e6-Sync-${version}-mac-${arch}.${ext}" },
+    "dmg": {
+      "artifactName": "e6-Sync-${version}-mac-${arch}.${ext}"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "e6-Sync-${version}-windows-setup.${ext}"
     },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "e6 Sync" }
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "e6 Sync"
+    }
   }
 }
