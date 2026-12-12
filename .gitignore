@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+desktop/dist/
+desktop/app/
+standalone/
+.claude/settings.local.json
+.impeccable/

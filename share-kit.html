@@ -1,0 +1,272 @@
+<title>e6 Sync Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one reading column. Mascot header, the full-app route as a numbered setup with the prompt inside it,
+   then the browser route, the two files, and the short list of things a new person needs to know. */
+:root {
+  --bg: #edf0fa; --surface: #ffffff; --surface-2: #e2e7f6; --ink: #15213f; --ink-2: #4c5780; --line: #cdd5eb;
+  --accent: #f7b21a; --accent-ink: #2b1d00; --accent-soft: #fdeec6;
+  --good: #0f7449; --info: #2755c2;
+  --shadow: 0 1px 0 rgba(21,33,63,.05), 0 10px 26px rgba(21,33,63,.09);
+  --display: "Baloo 2", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c1730; --surface: #14244a; --surface-2: #1c3160; --ink: #eef2ff; --ink-2: #b1bde0; --line: #294273;
+  --accent: #ffc640; --accent-ink: #2b1d00; --accent-soft: #3b3319;
+  --good: #4fd39a; --info: #7fa6ff;
+  --shadow: 0 1px 0 rgba(0,0,0,.2), 0 10px 26px rgba(0,0,0,.32); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0c1730; --surface: #14244a; --surface-2: #1c3160; --ink: #eef2ff; --ink-2: #b1bde0; --line: #294273;
+  --accent: #ffc640; --accent-ink: #2b1d00; --accent-soft: #3b3319;
+  --good: #4fd39a; --info: #7fa6ff;
+  --shadow: 0 1px 0 rgba(0,0,0,.2), 0 10px 26px rgba(0,0,0,.32); color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--info); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+.wrap { max-width: 760px; margin-inline: auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: 34px; font-weight: 800; letter-spacing: -.01em; }
+h1 b { background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 4px 12px 2px; }
+h2 { font-size: 24px; font-weight: 800; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; max-width: 62ch; }
+.muted { color: var(--ink-2); }
+.num { font-variant-numeric: tabular-nums; }
+
+.head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.head svg { width: 96px; height: 88px; flex: none; }
+.head div { display: grid; gap: 8px; flex: 1 1 320px; min-width: 0; }
+.lede { font-size: 18px; }
+
+.panel { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 24px; display: grid; gap: 18px; }
+.panel > * { min-width: 0; }
+.title-row { display: flex; gap: 10px 14px; align-items: baseline; flex-wrap: wrap; }
+.tag { font: 700 13px/1 var(--display); letter-spacing: .02em; background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 7px 12px; }
+.tag.pick { background: var(--accent); color: var(--accent-ink); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 18px; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
+ol.steps > li::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 800 17px/34px var(--display); text-align: center; }
+ol.steps > li > div { display: grid; gap: 10px; min-width: 0; }
+
+.btn { border: 0; border-radius: 999px; padding: 11px 20px; font: 700 15px/1 var(--display); letter-spacing: .01em; background: var(--surface-2); color: var(--ink); min-height: 42px; transition: transform .08s ease, filter .15s; }
+.btn:hover { filter: brightness(1.05); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.btn.ghost { background: transparent; border: 1.5px solid var(--line); }
+.row { display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; }
+.status { font-weight: 700; color: var(--good); min-height: 1.4em; }
+
+pre.prompt { margin: 0; background: var(--surface-2); color: var(--ink); border-radius: 14px; padding: 16px 18px; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow: auto; user-select: all; }
+
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.files li { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; }
+.files li + li { border-top: 1px solid var(--line); padding-top: 16px; }
+.files .what { flex: 1 1 260px; min-width: 0; display: grid; gap: 3px; }
+.files code { font: 700 14px/1.3 var(--mono); overflow-wrap: anywhere; }
+.files small { color: var(--ink-2); font-size: 14px; }
+
+ul.news { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 62ch; }
+dl.know { margin: 0; display: grid; gap: 16px; }
+dl.know dt { font: 700 17px/1.2 var(--display); }
+dl.know dd { margin: 4px 0 0; color: var(--ink-2); max-width: 62ch; }
+@media (max-width: 480px) { h1 { font-size: 28px; } .panel { padding: 18px; } .head svg { width: 72px; height: 66px; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<main class="wrap">
+  <header class="head">
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <circle cx="27" cy="27" r="19" fill="#6b4f3a"/><circle cx="28" cy="29" r="10" fill="#f39ab5"/>
+      <circle cx="93" cy="27" r="19" fill="#6b4f3a"/><circle cx="92" cy="29" r="10" fill="#f39ab5"/>
+      <path d="M50 16 l4-11 5 9 4-11 5 11 5-8 2 12z" fill="#6b4f3a"/>
+      <ellipse cx="60" cy="60" rx="45" ry="41" fill="#e9c58c"/>
+      <circle cx="27" cy="62" r="4" fill="#8a6748" opacity=".55"/><circle cx="35" cy="78" r="3" fill="#8a6748" opacity=".55"/><circle cx="94" cy="60" r="4" fill="#8a6748" opacity=".55"/><circle cx="86" cy="80" r="3" fill="#8a6748" opacity=".55"/><circle cx="76" cy="27" r="3" fill="#8a6748" opacity=".55"/><circle cx="43" cy="29" r="2.5" fill="#8a6748" opacity=".55"/>
+      <ellipse cx="60" cy="77" rx="23" ry="18" fill="#5a4334"/>
+      <circle cx="33" cy="68" r="6" fill="#f39ab5" opacity=".55"/><circle cx="87" cy="68" r="6" fill="#f39ab5" opacity=".55"/>
+      <g fill="none" stroke="#241a14" stroke-width="3.5" stroke-linecap="round"><path d="M35 54 q7-9 14 0"/><path d="M71 54 q7-9 14 0"/></g>
+      <ellipse cx="60" cy="67" rx="8" ry="5.5" fill="#1d1410"/>
+      <path d="M51 79 q9 9 18 0" fill="none" stroke="#1d1410" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>e6 <b>Sync</b> Kit</h1>
+      <p class="lede">e6 Sync finds the art saved on your computer on e621, shows how close each match is, and favorites the ones you approve. This kit has the app and a prompt that gets your own Claude to set it up.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="upTitle">
+    <div class="title-row">
+      <h2 id="upTitle">Already have e6 Sync? Update it</h2>
+      <span class="tag pick num" id="newest" hidden></span>
+    </div>
+    <p>Your version is at the bottom of the app’s account panel. If it is older than the one here, or shows no version at all, update. Your link, your installed app, your settings and your saved matches all stay.</p>
+    <ul class="news">
+      <li>Auto-favorite, off until you turn it on: pick a percent, and every match at or above it is favorited as soon as it is found. Turning it on, or lowering the percent, asks first when that would favorite pictures already in your pile.</li>
+      <li>Deleted posts now say why e621 removed them.</li>
+      <li>“Backed up”: a badge on Maybe and Strong matches when something else agrees with the match, like the same artist on another site’s result, a shared source link, or the artist’s name in your file name.</li>
+      <li>Each tab keeps its own similarity bar, and sorting works while Scout is still searching.</li>
+      <li>The review goes through pictures you have not decided on. Skipped ones wait behind “Go through skipped”, or come up when nothing else is left. “Favorite all” leaves skipped pictures out, and “Save report” writes one .json file.</li>
+    </ul>
+    <ol class="steps">
+      <li><div>
+        <h3>Copy the update prompt</h3>
+        <pre class="prompt" id="upPrompt" tabindex="0" aria-label="Update prompt for Claude"></pre>
+        <div class="row"><button class="btn primary" id="copyUp">Copy update prompt</button><span class="status" id="upStatus" role="status"></span></div>
+      </div></li>
+      <li><div>
+        <h3>Paste it into a Code session in the Claude desktop app</h3>
+        <p class="muted">Claude replaces the file inside the e6 Sync artifact you already own. Nothing else about it changes.</p>
+      </div></li>
+      <li><div>
+        <h3>Reopen the installed app</h3>
+        <p class="muted">It may ask for access to your computer again because the version changed. Using the browser copy instead? Save the new <code>e6-sync-browser.html</code> from the files below and replace your old one.</p>
+      </div></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="fullTitle">
+    <div class="title-row">
+      <h2 id="fullTitle">New here? Set up the full app</h2>
+      <span class="tag pick">Best experience</span>
+      <span class="tag">Needs the Claude desktop app</span>
+    </div>
+    <p>Whole folders at once. Fluffle looks at each picture first, and e621’s own visual search checks whatever Fluffle is unsure about. About 5 minutes to set up.</p>
+    <ol class="steps">
+      <li><div>
+        <h3>Copy the setup prompt</h3>
+        <pre class="prompt" id="prompt" tabindex="0" aria-label="Setup prompt for Claude"></pre>
+        <div class="row"><button class="btn primary" id="copyPrompt">Copy prompt</button><span class="status" id="promptStatus" role="status"></span></div>
+      </div></li>
+      <li><div>
+        <h3>Paste it into a Code session in the Claude desktop app</h3>
+        <p class="muted">Claude fetches the app file from this kit and publishes a copy that belongs to you. If Claude says it cannot open the kit, save <code>e6-sync.html</code> from the files below, attach it, and send the same prompt again.</p>
+      </div></li>
+      <li><div>
+        <h3>Open the link Claude gives you and choose “Install as app”</h3>
+        <p class="muted">The app asks for access to your computer the first time. It needs that to read the pictures you pick.</p>
+      </div></li>
+      <li><div>
+        <h3>Connect your e621 account in the app</h3>
+        <p class="muted">Type your e621 username and API key into the app’s account panel. Then drop in a folder.</p>
+      </div></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="quickTitle">
+    <div class="title-row">
+      <h2 id="quickTitle">Browser copy</h2>
+      <span class="tag">No Claude needed</span>
+    </div>
+    <p>Save <code>e6-sync-browser.html</code> from the files below and double-click it. It opens in any browser and searches e621 only, without Fluffle, so big folders go slower. About 1 minute.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="filesTitle">
+    <h2 id="filesTitle">Files in this kit</h2>
+    <ul class="files">
+      <li>
+        <div class="what"><code>e6-sync.html</code><small>The app, in the format Claude publishes. <span class="num" id="sizeApp"></span></small></div>
+        <div class="row"><button class="btn primary" data-save="app" hidden>Save file</button><button class="btn ghost" data-copy="app">Copy file text</button></div>
+      </li>
+      <li>
+        <div class="what"><code>e6-sync-browser.html</code><small>The same app as a page you can open by itself. <span class="num" id="sizeWeb"></span></small></div>
+        <div class="row"><button class="btn primary" data-save="web" hidden>Save file</button><button class="btn ghost" data-copy="web">Copy file text</button></div>
+      </li>
+    </ul>
+    <p class="status" id="fileStatus" role="status"></p>
+    <p class="muted" id="copyHelp">“Copy file text” is the backup: paste it into a plain text editor and save it under the file’s name.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="knowTitle">
+    <h2 id="knowTitle">Good to know</h2>
+    <dl class="know">
+      <div><dt>You need your own e621 API key</dt><dd>On e621, open Account, then Manage API Access, and create a key. Each person uses their own. The key stays on your computer and is only saved if you tick “Remember my key”.</dd></div>
+      <div><dt>What the app touches</dt><dd>It reads the pictures or folder you choose, talks to e621.net and api.fluffle.xyz, and keeps its settings in a folder named <code>.e6-sync</code> in your home folder. If you turn on Inkbunny, it also signs in to inkbunny.net with the username and password you type, keeps that session (not the password), and uses the website’s own favorite request. On a Mac, “From Photos” asks the Photos app to copy the album you pick into that same folder, and keeps the copy until you delete it from the app. The same folder holds the list of pictures in your pile (file paths only), so the app can pick up where you left off, and the report: one line per picture checked, with its file path, size, date, fingerprint, matches and your decision. “Save report” writes a copy of the report to a folder you pick, and you can empty the report from the account panel. If you tick “Keep watching”, the app lists that folder again once a minute while it is open, and can show a notification and a menu bar item if you allow those. “Save the bigger copy” downloads one file from the site, next to yours, when you press it. To explain why a matched post was deleted, the app asks e621 for that post’s public deletion note. Nothing gets favorited until you approve it, unless you turn on auto-favorite: then every match at or above the percent you set is favorited without asking.</dd></div>
+      <div><dt>How fast it goes</dt><dd>Exact copies are checked 100 at a time. Fluffle then looks at the rest one picture at a time, and e621’s visual search, at about 24 a minute, only handles what Fluffle is unsure about. Favorites go at most 50 a minute. If e621 pushes back, the app slows itself down and remembers the pace that worked.</dd></div>
+      <div><dt>Why a kit and not a link to the app</dt><dd>The app needs full access to your computer to read your pictures. Claude only allows that on an artifact you own, so each person publishes their own copy.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<script>
+(function () {
+  const KIT_URL = 'https://claude.ai/artifact/ReusfZBNACMuJpnSJ5nAWu';
+  const FILES = { app: 'e6-sync.html', web: 'e6-sync-browser.html' };
+  const $ = s => document.querySelector(s), text = {};
+  const from = KIT_URL ? 'the kit a friend shared with me: Artifact tool, action "read", url ' + KIT_URL + ', path "e6-sync.html"'
+    : 'the e6 Sync Kit artifact a friend shared with me (ask me for its link): Artifact tool, action "read", path "e6-sync.html"';
+  const PROMPT = [
+    'Please set up e6 Sync for me as my own artifact so I can install it as a desktop app.',
+    '',
+    '1. Get the app file. If I attached or pointed you at a file named e6-sync.html, use that. Otherwise fetch it from ' + from + '.',
+    '2. Read the file so you know what it does, then publish it exactly as it is, as a new artifact owned by me. Use icon "star" and capabilities {"desktop": {}}. The file is already in artifact page format (title, styles and manifest tag at the top, no doctype), and its manifest asks for the "full-access" desktop permission, plus "notifications" and "menu-bar", which it only uses if I turn on folder watching. Please do not redesign, shorten or rewrite it.',
+    '3. Give me the link and remind me to open it in the Claude desktop app, choose "Install as app", and allow access when it asks.',
+    '',
+    'What it is: e6 Sync matches pictures I pick on my computer against e621 and adds the ones I approve to my e621 favorites (or, only if I turn on its auto-favorite setting, every match at or above a percent I set). It reads only the pictures or folder I choose, runs curl to talk to e621.net and api.fluffle.xyz (and api-next.fuzzysearch.net only if I add a key for it, and inkbunny.net only if I switch it to Inkbunny and sign in there), and saves its settings in ~/.e6-sync. On a Mac it can also ask the Photos app, through osascript, to copy an album I pick into ~/.e6-sync, where it stays until I delete it from the app. It keeps the list of pictures I am working through in ~/.e6-sync so it can resume, keeps a report there of every picture it has checked (file path, size, date, MD5, matches and my decision) so it can skip them next time, writes a copy of that report to a folder I pick when I press Save report, can re-list a folder I ask it to watch once a minute while it is open, and can download a larger version of a matched picture next to my file when I press the button for it. I will type my own usernames, API key and password into the app myself. You do not need them.',
+    '',
+    'If you cannot publish with the desktop capability on my account, tell me, and I will use the browser copy (e6-sync-browser.html) from the same kit instead.',
+  ].join('\n');
+  $('#prompt').textContent = PROMPT;
+  const UPDATE = [
+    'Please update my e6 Sync artifact to the newest version.',
+    '',
+    '1. Get the new app file. If I attached or pointed you at a file named e6-sync.html, use that. Otherwise fetch it from ' + from + '.',
+    '2. Read the file so you know what it does, and note its version: the APP_VERSION line near the top of its script.',
+    '3. Find the e6 Sync artifact I already own: list my artifacts and pick the one titled "e6 Sync" (not "e6 Sync Kit"). If there is more than one, or none, ask me for its link instead of guessing.',
+    '4. Read that artifact, then publish the new file to that same artifact by passing its url, so my link and my installed app stay the same. Leave its capabilities as they are ({"desktop": {}}). Publish the file exactly as it is. Please do not redesign, shorten or rewrite it.',
+    '5. Tell me the old and new version, and remind me to reopen the installed app. It may ask for access again because the version changed.',
+    '',
+    'My settings and saved matches live in ~/.e6-sync on my computer. This update does not touch them.',
+  ].join('\n');
+  $('#upPrompt').textContent = UPDATE;
+
+  let timers = {};
+  function tell(id, msg) { const el = $(id); el.textContent = msg; clearTimeout(timers[id]); timers[id] = setTimeout(() => { el.textContent = ''; }, 6000); }
+  function selectAll(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  async function copy(str, statusId, ok, fallbackEl) {
+    try { await navigator.clipboard.writeText(str); tell(statusId, ok); }
+    catch { if (fallbackEl) { selectAll(fallbackEl); tell(statusId, 'Selected. Press Ctrl+C or ⌘C to copy.'); } else tell(statusId, 'Copying is blocked in this view. Ask Claude to fetch the file instead.'); }
+  }
+  $('#copyPrompt').onclick = () => copy(PROMPT, '#promptStatus', 'Copied. Paste it into Claude.', $('#prompt'));
+  $('#copyUp').onclick = () => copy(UPDATE, '#upStatus', 'Copied. Paste it into Claude.', $('#upPrompt'));
+
+  const kb = n => n < 1024 * 1024 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  for (const [k, name] of Object.entries(FILES)) {
+    fetch(name).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(t => {
+        text[k] = t; $(k === 'app' ? '#sizeApp' : '#sizeWeb').textContent = kb(new Blob([t]).size);
+        const v = k === 'app' && (t.match(/APP_VERSION = '([\w.-]{1,24})'/) || [])[1];
+        if (v) { const b = $('#newest'); b.textContent = 'Newest: version ' + v; b.hidden = false; }
+      })
+      .catch(() => { $(k === 'app' ? '#sizeApp' : '#sizeWeb').textContent = 'Could not load here.'; });
+  }
+  for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => {
+    const k = b.dataset.copy;
+    if (!text[k]) return tell('#fileStatus', 'Still loading that file. Try again in a moment.');
+    copy(text[k], '#fileStatus', 'Copied the text of ' + FILES[k] + '.');
+  };
+
+  const use = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null);
+  use.then(downloads => {
+    if (!downloads) return;
+    for (const b of document.querySelectorAll('[data-save]')) {
+      b.hidden = false;
+      b.onclick = async () => {
+        const k = b.dataset.save;
+        if (!text[k]) return tell('#fileStatus', 'Still loading that file. Try again in a moment.');
+        try { await downloads.save({ filename: FILES[k], data: text[k] }); tell('#fileStatus', 'Saved ' + FILES[k] + '.'); }
+        catch (e) {
+          const code = e && e.code;
+          tell('#fileStatus', code === 'declined' ? 'Not saved.' : code === 'rate_limited' ? 'Wait a moment, then try again.' : 'Saving is not available in this view. Use “Copy file text” instead.');
+        }
+      };
+    }
+  }, () => {});
+})();
+</script>

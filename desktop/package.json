@@ -1,0 +1,45 @@
+{
+  "name": "e6-sync-desktop",
+  "productName": "e6 Sync",
+  "version": "1.0.0",
+  "description": "Finds the art saved on your computer on e621 and Inkbunny and favorites the ones you approve.",
+  "main": "main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "page": "node scripts/page.js",
+    "start": "npm run page && electron .",
+    "smoke": "npm run page && electron . --smoke",
+    "icon": "electron scripts/icon.js",
+    "dist:mac": "npm run page && electron-builder --mac --publish never",
+    "dist:win": "npm run page && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "spark-md5": "3.0.2"
+  },
+  "build": {
+    "appId": "app.e6sync.desktop",
+    "productName": "e6 Sync",
+    "copyright": "e6 Sync",
+    "files": ["main.js", "preload.js", "app/**"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "category": "public.app-category.photography",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSAppleEventsUsageDescription": "e6 Sync asks Photos to copy an album you pick, so it can look for those pictures online. Your library is not changed."
+      }
+    },
+    "dmg": { "artifactName": "e6-Sync-${version}-mac-${arch}.${ext}" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "e6-Sync-${version}-windows-setup.${ext}"
+    },
+    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "e6 Sync" }
+  }
+}

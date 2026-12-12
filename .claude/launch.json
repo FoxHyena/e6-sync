@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "e6-sync-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4621",
+        "--directory",
+        "standalone"
+      ],
+      "port": 4621
+    }
+  ]
+}
