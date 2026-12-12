@@ -64,7 +64,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          app=$(node -p "require('./out/version.json').app")
+          ls -R out
+          # upload-artifact keeps paths below desktop/, so files arrive as out/dist/* and out/app/version.json
+          app=$(node -p "require('./out/app/version.json').app")
           cat > notes.md <<EOF
           e6 Sync $app
 
@@ -72,4 +74,4 @@ jobs:
 
           **Windows:** download the setup .exe and run it. If Windows says it protected your PC, press "More info", then "Run anyway".
           EOF
-          gh release create "$GITHUB_REF_NAME" out/*.dmg out/*.exe --repo "$GITHUB_REPOSITORY" --title "e6 Sync $GITHUB_REF_NAME" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" out/dist/*.dmg out/dist/*.exe --repo "$GITHUB_REPOSITORY" --title "e6 Sync $GITHUB_REF_NAME" --notes-file notes.md
